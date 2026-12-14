@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import net from 'node:net';
+const tmp=net.createServer();tmp.listen(0,'127.0.0.1');await once(tmp,'listening');const port=tmp.address().port;await new Promise(r=>tmp.close(r));
+const base='http://127.0.0.1:'+port;
+const server=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(port),SHADOWAI_DB_FILE:':memory:',DATABASE_URL:''},stdio:['ignore','pipe','pipe']});
+let output='';server.stderr.on('data',b=>output+=b);const timeout=setTimeout(()=>server.kill(),15000);
+test.after(()=>{clearTimeout(timeout);server.kill()});
+await new Promise((resolve,reject)=>{server.stdout.on('data',b=>{if(String(b).includes('ShadowAI running'))resolve()});server.on('exit',()=>reject(Error('Server stopped '+output)))});
+const request=async(action,opts={})=>{
+ const res=await fetch(base+'/api/workspace',action===null?{headers:opts.cookie?{Cookie:opts.cookie}:{}}:{method:'POST',headers:{Origin:opts.origin??base,'Content-Type':'application/json',...(opts.cookie?{Cookie:opts.cookie}:{})},body:JSON.stringify(action)});
+ return {status:res.status,body:await res.json(),cookie:res.headers.get('set-cookie')?.split(';')[0],headers:res.headers};
+};
+let key,a,b,scan={id:crypto.randomUUID(),channel:'sms',score:70,modelScore:88.8,findings:3,time:new Date().toISOString(),raw:'not retained'};
+test('served UI, assets, and security headers',async()=>{for(const f of ['/','/styles.css','/app.js','/engine.js','/models.json','/favicon.png']){const r=await fetch(base+f);assert.equal(r.status,200,f);assert.ok(r.headers.get('content-security-policy'));assert.ok((await r.arrayBuffer()).byteLength>100)}});
+test('workspace guest cannot save',async()=>{const r=await request(null);assert.equal(r.status,200);assert.equal(r.body.connected,false);assert.equal((await request({action:'save',scan})).status,401)});
+test('workspace create issues private cookie and recovery key',async()=>{const r=await request({action:'create'});assert.equal(r.status,201,JSON.stringify(r.body));a=r.cookie;key=r.body.recoveryKey;assert.match(key,/^shdw_[A-Za-z0-9_-]{43}$/);assert.match(r.headers.get('set-cookie'),/HttpOnly/);assert.match(r.headers.get('set-cookie'),/SameSite=Strict/)});
+test('save exactly summary fields, repeated save idempotent',async()=>{assert.equal((await request({action:'save',scan},{cookie:a})).status,200);assert.equal((await request({action:'save',scan},{cookie:a})).status,200);const r=await request(null,{cookie:a});assert.equal(r.body.history.length,1);assert.equal(r.body.history[0].raw,undefined);assert.equal(r.body.history[0].score,70)});
+test('second workspace does not see first workspace history',async()=>{const r=await request({action:'create'});assert.equal(r.status,201);b=r.cookie;assert.equal((await request(null,{cookie:b})).body.history.length,0)});
+test('malformed scan rejected and cross-origin blocked',async()=>{assert.equal((await request({action:'save',scan:{...scan,score:101}},{cookie:a})).status,400);assert.equal((await request({action:'clear'},{cookie:a,origin:'https://example.invalid'})).status,403)});
+test('logout invalidates session and restore reconnects',async()=>{assert.equal((await request({action:'logout'},{cookie:a})).status,200);assert.equal((await request(null,{cookie:a})).body.connected,false);assert.equal((await request({action:'restore',key:'bad'})).status,401);const r=await request({action:'restore',key});assert.equal(r.status,200);a=r.cookie;assert.equal((await request(null,{cookie:a})).body.history.length,1)});
+test('clear and delete are scoped, deletion invalidates recovery key',async()=>{assert.equal((await request({action:'clear'},{cookie:a})).status,200);assert.equal((await request(null,{cookie:a})).body.history.length,0);assert.equal((await request({action:'delete'},{cookie:a})).status,200);assert.equal((await request({action:'restore',key})).status,401);assert.equal((await request(null,{cookie:b})).body.connected,true)});

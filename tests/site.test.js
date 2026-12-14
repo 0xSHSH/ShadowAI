@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import {handleSiteWorkspace} from '../sites/worker.js';
+const sqlite=new DatabaseSync(':memory:');sqlite.exec(fs.readFileSync(new URL('../sites/schema.sql',import.meta.url),'utf8').replace('--> statement-breakpoint',''));
+const db={prepare(query){return {bind(...args){return {all:async()=>({results:sqlite.prepare(query).all(...args)}),run:async()=>sqlite.prepare(query).run(...args)}}}},batch:async statements=>{for(const s of statements)await s.run()}};
+const origin='https://test.example.invalid',endpoint=origin+'/api/workspace';
+const req=async(uid,body=null,from=origin)=>{const headers={...(uid?{'oai-authenticated-user-id':uid}:{})};const r=await handleSiteWorkspace(new Request(endpoint,body===null?{headers}:{method:'POST',headers:{...headers,'Content-Type':'application/json',Origin:from},body:JSON.stringify(body)}),db);return {status:r.status,body:await r.json()}};
+const scan={id:crypto.randomUUID(),channel:'sms',score:90,modelScore:95,findings:4,time:new Date().toISOString(),text:'private input'};
+test('Sites identity required for writes',async()=>{assert.equal((await req(null)).body.connected,false);assert.equal((await req(null,{action:'save',scan})).status,401)});
+test('hosted adapter saves only summaries and isolates two identities',async()=>{assert.equal((await req('a',{action:'save',scan})).status,200);assert.equal((await req('a',{action:'save',scan})).status,200);const r=await req('a');assert.equal(r.body.history.length,1);assert.equal(r.body.history[0].text,undefined);assert.equal((await req('b')).body.history.length,0)});
+test('hosted adapter rejects cross-origin and invalid fields',async()=>{assert.equal((await req('a',{action:'clear'},'https://other.example.invalid')).status,403);assert.equal((await req('a',{action:'save',scan:{...scan,score:150}})).status,400)});
+test('hosted adapter clears only requesting user records',async()=>{await req('b',{action:'save',scan});assert.equal((await req('a',{action:'clear'})).status,200);assert.equal((await req('a')).body.history.length,0);assert.equal((await req('b')).body.history.length,1)});

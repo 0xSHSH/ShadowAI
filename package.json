@@ -1,0 +1,9 @@
+{
+  "name":"shadowai-security",
+  "version":"3.0.0",
+  "private":true,
+  "type":"module",
+  "engines":{"node":"24.x"},
+  "scripts":{"start":"node server.js","test":"node --test tests/*.test.js","build":"node scripts/check-build.js"},
+  "dependencies":{"@neondatabase/serverless":"1.0.2"}
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a12"><meta name="description" content="ShadowAI privacy-first fraud screening workspace. Analyze messages, email, links, attachments and audio without sending their contents away.">
+<title>ShadowAI — Security workspace</title>
+<link rel="stylesheet" href="/styles.css"><link rel="icon" href="/favicon.png" type="image/png">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#overview" aria-label="ShadowAI overview"><span class="brandmark"><span></span></span><span>Shadow<span class="brand-accent">AI</span><small>SECURITY WORKSPACE</small></span></a>
+ <div class="workspace-meta"><div class="avatar small-avatar">S</div><div><strong id="side-workspace">Private workspace</strong><span id="side-mode">On-device screening</span></div></div>
+ <nav aria-label="Main navigation">
+  <p class="nav-label">WORKSPACE</p>
+  <button data-page="overview" class="nav active"><span class="nav-icon i-grid" aria-hidden="true"></span>Overview</button>
+  <button data-page="scan" class="nav"><span class="nav-icon i-scan" aria-hidden="true"></span>Scan center</button>
+  <button data-page="activity" class="nav"><span class="nav-icon i-history" aria-hidden="true"></span>Activity <span class="nav-count" id="nav-count">0</span></button>
+  <p class="nav-label second-label">INTELLIGENCE</p>
+  <button data-page="models" class="nav"><span class="nav-icon i-brain" aria-hidden="true"></span>Model lab</button>
+  <button data-page="settings" class="nav"><span class="nav-icon i-settings" aria-hidden="true"></span>Settings</button>
+ </nav>
+ <div class="sidebar-bottom">
+ <div class="privacy-card"><div class="privacy-icon"><span class="nav-icon i-lock"></span></div><strong>Your data stays yours.</strong><p>Samples are processed right here on your device.</p></div>
+ <div class="side-footer"><span class="dot"></span><span>Engine online</span><span class="version">V3.0</span></div></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<div class="main-shell">
+<header class="topbar">
+ <button id="menu-toggle" class="icon-button mobile-only" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><span class="hamburger"></span></button>
+ <div class="crumb"><span>Workspace</span><span class="slash">/</span><strong id="crumb">Overview</strong></div>
+ <div class="top-actions"><div class="engine-badge"><span class="dot" id="engine-dot"></span><span id="engine-status">Loading models…</span></div><button class="ghost account" id="account-button"><span class="avatar">S</span><span id="account-label">Guest</span><span class="chev"></span></button></div>
+</header>
+<main id="content" tabindex="-1">
+<section id="page-overview" class="page">
+ <div class="page-heading"><div><h1>Command center<span class="purple">.</span></h1><p>A clearer view of digital threats.</p></div><button class="button primary" data-scan="sms"><span class="nav-icon i-scan"></span>New scan</button></div>
+ <div class="hero">
+  <div class="hero-copy"><div class="hero-status"><span class="dot"></span> ON-DEVICE INTELLIGENCE</div>
+  <h2>See the threat.<br><span>Stay a step ahead.</span></h2>
+  <p>Screen suspicious messages, emails, links, attachments and recordings before you take action. Understand the evidence, not just the score.</p>
+  <div class="hero-actions"><button class="button primary" data-scan="sms"><span class="nav-icon i-scan"></span>Start analysis</button><button class="button secondary" id="demo-launch">Try a sample</button></div>
+  <div class="hero-foot"><span class="nav-icon i-lock"></span> No raw content leaves your device</div></div>
+  <div class="hero-art"><canvas id="radar" role="img" aria-label="Animated illustration of a local security scanner"></canvas><div class="radar-label top-left"><span class="mini-square"></span> LOCAL ENGINE</div><div class="radar-label bottom-right"><span class="dot"></span> READY TO ANALYZE</div><div class="radar-cross"></div></div>
+ </div>
+ <div class="metrics">
+  <article class="metric"><div class="metric-icon violet"><span class="nav-icon i-scan"></span></div><div><p>Scans completed</p><strong id="metric-total">0</strong><small>Current workspace</small></div></article>
+  <article class="metric"><div class="metric-icon orange"><span class="nav-icon i-alert"></span></div><div><p>High indicators</p><strong id="metric-high">0</strong><small>Rule-based findings</small></div></article>
+  <article class="metric"><div class="metric-icon mint"><span class="nav-icon i-brain"></span></div><div><p>SMS model accuracy</p><strong id="metric-accuracy">—</strong><small>Internal held-out test</small></div></article>
+ </div>
+ <div class="section-heading"><div><h2>Scan modules</h2><p>Choose the content you want to inspect.</p></div><button class="text-button" data-page="models">Model details <span aria-hidden="true">›</span></button></div>
+ <div id="module-grid" class="module-grid"></div>
+ <div class="section-heading"><div><h2>Recent activity</h2><p>Only scan summaries are retained.</p></div><button class="text-button" data-page="activity">View all <span aria-hidden="true">›</span></button></div>
+ <div class="panel" id="recent-activity"></div>
+</section>
+<section id="page-scan" class="page" hidden>
+ <div class="page-heading"><div><h1>Scan center<span class="purple">.</span></h1><p>Inspect an item and understand the evidence behind the result.</p></div><span class="chip green"><span class="dot"></span> Local processing</span></div>
+ <div id="tabs" role="tablist" aria-label="Analysis channel" class="scan-tabs"></div>
+ <div class="scan-layout">
+ <article class="panel composer">
+  <div class="panel-head"><div class="metric-icon violet"><span id="composer-icon" class="nav-icon i-message"></span></div><div><h2 id="composer-title">SMS analysis</h2><p id="composer-description">Paste an SMS or chat message.</p></div></div>
+  <form id="scan-form" novalidate>
+   <div id="email-fields" class="field-group" hidden><label for="sender">Sender address <span>Optional</span></label><input id="sender" type="text" autocomplete="off" maxlength="320" placeholder="sender@example.com"><label for="subject">Subject <span>Optional</span></label><input id="subject" type="text" autocomplete="off" maxlength="1000" placeholder="Email subject"></div>
+   <div id="text-field" class="field-group"><label id="sample-label" for="sample-text">Message content</label><textarea id="sample-text" maxlength="20000" rows="8" placeholder="Paste suspicious content here…"></textarea><div class="input-footer"><span>Processed locally</span><span id="counter">0 / 20,000</span></div></div>
+   <div id="url-field" class="field-group" hidden><label for="url-input">Website address</label><input id="url-input" type="text" maxlength="2048" inputmode="url" autocomplete="off" placeholder="https://example.com"><p class="muted small">The scanner examines the URL without visiting it.</p></div>
+   <div id="upload-field" class="field-group" hidden><label for="file-input" id="file-label">Select a file</label><div class="dropzone" id="dropzone"><span class="upload-icon"><span class="nav-icon i-upload"></span></span><strong id="file-name">Drop a file here</strong><span id="file-hint">Or choose a file · maximum 10 MiB</span><input id="file-input" type="file" aria-label="Choose a file to inspect"></div><button type="button" id="clear-file" class="text-button" hidden>Remove selected file</button></div>
+   <div id="transcript-field" class="field-group" hidden><label for="transcript">Transcript <span>Optional</span></label><textarea id="transcript" maxlength="20000" rows="4" placeholder="Paste the spoken words to screen the text separately…"></textarea><p class="small muted">No automatic transcription or deepfake detection.</p></div>
+   <p id="form-error" class="error" role="alert" hidden></p>
+   <div class="composer-actions"><button type="button" class="button secondary" id="try-sample">Load example</button><button type="submit" class="button primary analyze" id="analyze-button"><span class="nav-icon i-scan"></span>Analyze now</button></div>
+  </form>
+  <div class="form-note"><span class="nav-icon i-lock"></span><span>Your content is never uploaded or stored. Files are never executed.</span></div>
+ </article>
+ <article class="panel side-panel"><div class="section-heading compact"><h2>What gets checked</h2></div><ul id="checks-list" class="check-list"></ul><div class="advisory"><span class="nav-icon i-alert"></span><div><strong>Screening, not a safety certificate</strong><p>Always verify suspicious requests independently.</p></div></div></article>
+ </div>
+ <div id="result-region" aria-live="polite"></div>
+</section>
+<section id="page-activity" class="page" hidden>
+ <div class="page-heading"><div><h1>Activity<span class="purple">.</span></h1><p>Review, filter and export your scan summaries.</p></div><button class="button secondary" id="export-history"><span class="nav-icon i-download"></span>Export history</button></div>
+ <div class="panel"><div class="activity-controls"><div class="field-group"><label for="channel-filter">Channel</label><select id="channel-filter"><option value="all">All channels</option><option value="sms">SMS</option><option value="email">Email</option><option value="url">URL</option><option value="file">File</option><option value="voice">Voice</option></select></div><div class="field-group"><label for="risk-filter">Result</label><select id="risk-filter"><option value="all">All results</option><option value="high">High indicators</option><option value="review">Needs review</option><option value="low">Few indicators</option><option value="none">Not scored</option></select></div><div class="activity-count" id="activity-count"></div></div><div id="activity-table"></div></div>
+ <div class="notice-panel"><span class="nav-icon i-lock"></span><p>Activity stores time, channel, scores and the number of findings, not raw messages, URLs, files, transcripts or audio.</p></div>
+</section>
+<section id="page-models" class="page" hidden>
+ <div class="page-heading"><div><h1>Model lab<span class="purple">.</span></h1><p>Transparent evaluation and the limits of each detector.</p></div><button class="button secondary" id="export-models"><span class="nav-icon i-download"></span>Export metrics</button></div>
+ <div id="model-content"></div>
+</section>
+<section id="page-settings" class="page" hidden>
+ <div class="page-heading"><div><h1>Settings<span class="purple">.</span></h1><p>Manage your workspace, privacy and stored summaries.</p></div></div>
+ <div class="settings-grid">
+ <article class="panel settings-panel"><div class="panel-head"><span class="metric-icon violet"><span class="nav-icon i-lock"></span></span><div><h2>Workspace access</h2><p id="workspace-message">Guest mode · this device only</p></div></div><p class="muted">Connect a workspace to keep scan summaries across sessions. Your raw inputs always stay in your browser.</p><button id="settings-account" class="button primary">Manage workspace</button></article>
+ <article class="panel settings-panel"><div class="panel-head"><span class="metric-icon mint"><span class="nav-icon i-history"></span></span><div><h2>Scan history</h2><p id="storage-message">Stored on this device</p></div></div><p class="muted">Download your current scan summaries or permanently clear them from the selected workspace.</p><div class="button-row"><button class="button secondary" id="settings-export">Export history</button><button class="button danger" id="clear-history">Clear history</button></div></article>
+ <article class="panel settings-panel"><div class="panel-head"><span class="metric-icon violet"><span class="nav-icon i-settings"></span></span><div><h2>Appearance</h2><p>Make the interface comfortable to use.</p></div></div><label class="toggle-row" for="motion-toggle"><span><strong>Motion effects</strong><span>Radar animation and page transitions</span></span><input type="checkbox" id="motion-toggle" class="switch" checked></label></article>
+ <article class="panel settings-panel"><div class="panel-head"><span class="metric-icon orange"><span class="nav-icon i-alert"></span></span><div><h2>About ShadowAI</h2><p>Version 3.0 · Academic prototype</p></div></div><p class="muted">A multi-channel fraud-screening project from the SITS Department of Information Technology. All scores are advisory and model coverage differs by channel.</p><button class="text-button" data-page="models">View evaluation methodology <span aria-hidden="true">›</span></button></article>
+ </div>
+</section>
+<footer class="main-footer"><span>ShadowAI · Multi-channel fraud screening</span><span>Academic demonstration · advisory results</span></footer>
+</main>
+</div></div>
+<dialog id="workspace-dialog" aria-labelledby="dialog-title"><div class="dialog-head"><div><h2 id="dialog-title">Your workspace</h2><p id="dialog-subtitle">Choose how you want to keep your scan history.</p></div><button class="icon-button close" id="close-dialog" aria-label="Close workspace dialog">×</button></div><div id="dialog-content"></div><p id="dialog-error" class="error" role="alert" hidden></p></dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="dialog-head"><div><h2 id="confirm-title">Confirm action</h2><p id="confirm-message"></p></div></div><div class="button-row right"><button id="cancel-confirm" class="button secondary">Cancel</button><button id="accept-confirm" class="button danger">Confirm</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

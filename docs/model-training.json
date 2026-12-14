@@ -1,0 +1,42 @@
+{
+  "sms": {
+    "source_rows": 16662,
+    "unique_templates": 14393,
+    "training": 10794,
+    "test": 3599,
+    "accuracy": 0.938594,
+    "precision": 0.949001,
+    "recall": 0.935718,
+    "f1": 0.942313,
+    "matrix": [
+      [
+        1573,
+        97
+      ],
+      [
+        124,
+        1805
+      ]
+    ]
+  },
+  "email": {
+    "source_rows": 40,
+    "unique_templates": 40,
+    "training": 30,
+    "test": 10,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "matrix": [
+      [
+        5,
+        0
+      ],
+      [
+        0,
+        5
+      ]
+    ]
+  }
+}

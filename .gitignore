@@ -1,0 +1,8 @@
+.env
+.env.local
+.env.*.local
+.shadowai/
+node_modules/
+.vercel/
+__pycache__/
+*.pyc

@@ -1,0 +1,47 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> shadowai-security@3.0.0 test
+> node --test tests/*.test.js
+
+✔ SMS trained weights and metrics exist (0.902821ms)
+✔ urgent suspicious SMS provides real rule findings and model score (1.662378ms)
+✔ ordinary SMS is lower risk (0.415557ms)
+✔ email uses a separately trained model (0.347315ms)
+✔ text validation rejects blank and excessive input (13.325027ms)
+✔ model hashing deterministic and bucket bounded (0.9161ms)
+✔ URL lexical analysis catches numeric host and deceptive user info (0.497398ms)
+✔ URL analysis never visits links (0.544048ms)
+✔ URL validation rejects non-HTTP and malformed URLs (0.245805ms)
+✔ file SHA-256 known value (9.28155ms)
+✔ file disguised extension diagnosed (0.61349ms)
+✔ file limits enforced (0.387355ms)
+✔ WAV quality result is unscored without transcript (9.124737ms)
+✔ WAV with transcript returns distinct experimental transfer score (5.586254ms)
+✔ malformed WAV fails cleanly (1.191739ms)
+✔ summary excludes original data and evidence (0.999834ms)
+✔ served UI, assets, and security headers (34.213314ms)
+✔ workspace guest cannot save (10.855016ms)
+✔ workspace create issues private cookie and recovery key (5.343253ms)
+✔ save exactly summary fields, repeated save idempotent (6.183631ms)
+✔ second workspace does not see first workspace history (2.906235ms)
+✔ malformed scan rejected and cross-origin blocked (2.84256ms)
+✔ logout invalidates session and restore reconnects (6.0688ms)
+✔ clear and delete are scoped, deletion invalidates recovery key (5.361245ms)
+✔ Sites identity required for writes (6.435705ms)
+✔ hosted adapter saves only summaries and isolates two identities (3.491234ms)
+✔ hosted adapter rejects cross-origin and invalid fields (1.024211ms)
+✔ hosted adapter clears only requesting user records (2.056974ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.428707
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> shadowai-security@3.0.0 build
+> node scripts/check-build.js
+
+Static assets, JavaScript syntax and model dimensions validated.
